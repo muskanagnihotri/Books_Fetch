@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Books</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+    h1 { text-align: center; }
+    button { margin: 10px auto; display: block; padding: 10px 15px; cursor: pointer; }
+    #book-list { margin-top: 20px; }
+    .book-card { background: white; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+    .book-card h3 { margin: 0 0 5px 0; }
+    .book-card p { margin: 0; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Books Library</h1>
+  <button id="loadBooks">Click to See Books</button>
+  <div id="book-list"></div>
+
+  <script>
+    const bookList = document.getElementById('book-list');
+    document.getElementById('loadBooks').addEventListener('click', () => {
+      fetch('https://openlibrary.org/subjects/romance.json?limit=50')
+        .then(res => res.json())
+        .then(data => {
+          const books = data.works || [];
+          bookList.innerHTML = ''; 
+          
+          for(let i = 0; i < books.length; i++) {
+            const book = books[i];
+            bookList.innerHTML += `
+              <div class="book-card">
+                <h3>${book.title}</h3>
+                <p>Author: ${book.authors && book.authors[0] ? book.authors[0].name : 'Unknown'}</p>
+              </div>
+            `;
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          bookList.innerHTML = '<p style="color:red;">Failed to load books.</p>';
+        });
+    });
+  </script>
+</body>
+</html>
